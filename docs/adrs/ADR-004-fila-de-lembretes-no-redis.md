@@ -2,7 +2,10 @@
 
 - **Status:** Accepted
 - **Data:** 2020-02-12
-- **Relações:** relates to [ADR-005](ADR-005-interface-canal-de-lembrete.md)
+- **Relações:**
+  - relates to [ADR-005](ADR-005-interface-canal-de-lembrete.md)
+  - relates to [ADR-009](ADR-009-producao-na-aws.md)
+  - relates to [ADR-011](ADR-011-sessoes-no-redis.md)
 
 ## Contexto e problema
 

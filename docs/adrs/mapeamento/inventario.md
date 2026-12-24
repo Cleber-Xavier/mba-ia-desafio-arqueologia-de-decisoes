@@ -995,7 +995,7 @@ Este inventário lista 83 candidatos: 39 ADR, 5 LIMÍTROFE e 39 NÃO ADR. As fon
 - **Rastros:**
   - `contexto/slack/arquitetura.md`, 2021-08-10 10:46–11:13, Thiago Fonseca, Juliana Prado e Rafael Lima: sessão em arquivo perdida entre instâncias.
   - `contexto/slack/arquitetura.md`, 2021-08-18 08:50, Thiago Fonseca: "sessão no redis".
-- **Motivo:** Trocar de instância fazia perder a sessão; o Redis já existia no ElastiCache (Slack 10:48 e 11:06).
+- **Motivo:** Trocar de instância fazia perder a sessão; o Redis já existia no ElastiCache (Slack 10:47 e 11:06).
 - **Alternativas:** Needs Input: alternativas consideradas.
 - **Consequências registradas:** Sessões compartilhadas entre as duas instâncias (Slack 2021-08-18).
 - **Situação no HEAD:** vigente. `config/session.php` linha 21.

@@ -47,3 +47,24 @@ O erro 6 veio em parte do prompt 1, que pediu a relação só na ADR 005. Ao apl
 - **Comparações de mercado:** decidi deixá-las fora da entrega, em um guia de estudo à parte. Nas ADRs só entram alternativas citadas nas fontes.
 
 **Pendente:** o link da ADR 003 para a ADR 013 só passa a funcionar quando o lote 3 for escrito.
+
+## Fase 2, lote 2: ADRs 006 a 011 (2026-12-24)
+
+**Como foi:** agente novo, sem contexto do lote 1. Os seis erros do lote anterior viraram regras no prompt, e nenhum motivo inventado apareceu na v1.
+
+### Pontos corrigidos na v1
+
+| Nº | ADR | Ponto | Por que estava errado | Correção |
+|---|---|---|---|---|
+| 1 | 009 | Citava "dois sinais de aperto" na VPS e avisava que nenhuma fonte os liga à AWS | Sugere o motivo e depois o nega | Parágrafo retirado |
+| 2 | 007 | GraphQL em "Opções consideradas" | `docs/ARQUITETURA.md` (2019) previa GraphQL, mas a conversa de 2021-02-17 não o cita | Passou para o contexto, com um Needs Input |
+| 3 | 008 | Cinco itens sobre como a API identifica a clínica | O assunto é das ADRs 003 e 013 | Um parágrafo |
+| 4 | 001, 007, 008 e 011 | Needs Input genérico, só para preencher a seção | Esconde as perguntas que importam | Blocos retirados; de 33 para 24 marcações nessas ADRs e nas demais do lote |
+| 5 | 009 | Manutenção do RDS em 2024 como consequência, e falta das duas instâncias | `contexto/slack/arquitetura.md`, 2024-02-07, não liga a manutenção à decisão; o postmortem descreve as instâncias | Item retirado e instâncias incluídas |
+| 6 | 009 | "A fila foi para o Redis porque o sistema não estava na AWS" | `contexto/slack/arquitetura.md`, 2020-02-12 10:18: esse foi o motivo para descartar o SQS | Frase corrigida; o próprio agente apontou o erro ao revisar |
+
+O ponto 3 veio em parte do prompt, que pediu esses fatos na ADR 008. O ponto 4 já existia na ADR 001 e tinha passado na revisão do lote 1.
+
+**Erro da Fase 1 achado agora:** o inventário citava o Slack às 10:48 de 2021-08-10 (C45), horário que não existe. O certo é 10:47, já corrigido em `inventario.md`.
+
+**Pendente:** o link da ADR 006 para a ADR 015 só passa a funcionar quando o lote 3 for escrito.

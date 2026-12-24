@@ -1,6 +1,6 @@
 # Prompts da Fase 2 (escrita das ADRs)
 
-Copiados como foram aprovados. O agente é outro, sem contexto da Fase 1, e recebeu antes só a pasta de trabalho e a instrução de usar apenas ferramentas locais.
+Copiados como foram aprovados. Cada lote teve um agente novo, sem contexto dos anteriores, que recebeu antes só a pasta de trabalho e a instrução de usar apenas ferramentas locais.
 
 ## Lote 1, prompt 1: ADRs 001 a 005
 
@@ -88,4 +88,96 @@ Corrija as ADRs 001 a 005. Altere só o que está abaixo.
 5. 004: acrescente "relates to ADR-005", com link.
 
 Refaça as verificações de hash, caminho e citação e liste tudo o que mudou.
+```
+
+## Lote 2, prompt 1: ADRs 006 a 011
+
+```text
+Escreva 6 ADRs do sistema Horalis, em português, no formato MADR, uma por
+arquivo, em docs/adrs/. Elas registram decisões passadas: não avalie se foram
+boas nem sugira mudanças.
+
+BASE: docs/adrs/mapeamento/inventario.md (candidatos entre parênteses). Ele é um
+índice, não a prova: abra cada fonte e cada commit antes de citar. Se
+divergirem, vale a fonte, e você me avisa. Não use o README.md da raiz, o
+diario.md, os prompts nem o inventario-v1.md.
+MODELO: siga a estrutura e o estilo das ADRs 001 a 005, já em docs/adrs/.
+
+ADRs DESTE LOTE
+- ADR-006-sms-pelo-twilio.md (C21, C22). Data 2020-03-10. Accepted
+- ADR-007-api-rest-com-versao-na-url.md (C29, C30, C31; C48 como fato
+  posterior). Data 2021-02-17. Accepted
+- ADR-008-autenticacao-da-api-com-sanctum.md (C32; C33 e C59 como fatos
+  posteriores). Data 2021-02-17. Accepted
+- ADR-009-producao-na-aws.md (C37, C38, C39; C05 como contexto).
+  Data 2021-06-07. Accepted
+- ADR-010-anexos-no-s3.md (C43, C44; C12 e C42 como contexto).
+  Data 2021-08-10. Accepted
+- ADR-011-sessoes-no-redis.md (C45; C47 como mudança do mesmo commit).
+  Data 2021-08-10. Accepted
+
+RELAÇÕES (só estas; se achar outra com evidência, relate, não inclua)
+- 006 depends on 005 | 006 amended by 015
+  (ADR-015-whatsapp-com-fallback-para-sms.md, que virá em outro lote)
+- 007 depends on 002 | 007 relates to 008
+- 009 relates to 004 | 010 relates to 011
+- 011 depends on 009 | 011 relates to 004
+"relates to" e "amends/amended by" aparecem nas duas ADRs do par. Por isso,
+acrescente em ADR-004 as relações com 009 e 011. É a única mudança permitida
+nas ADRs existentes.
+
+REGRAS
+- Todo motivo, alternativa e consequência traz a fonte na própria frase
+  (arquivo e data, ou hash). Sem fonte, não entra.
+- Lacuna fica como "Needs Input: <pergunta específica>", no lugar da resposta.
+  A pergunta não cita alternativa, tecnologia ou motivo que nenhuma fonte
+  associe à decisão.
+- Se a fonte descreve a regra, mas não o porquê, é Needs Input.
+- Mensagem de commit e diff provam o que mudou, não o motivo.
+- Consequência só entra se a fonte a liga à decisão. Defeito de implementação e
+  fato de outra decisão não entram.
+- Só escreva que uma fonte "não registra" algo depois de reler o trecho inteiro.
+- Separe o que se sabia na data do que apareceu depois, com a data do registro.
+- Use só datas escritas em uma fonte ou de um commit. "Ontem" ou "na sexta"
+  viram a data da mensagem.
+- Se duas fontes divergirem, ou a fonte divergir do código, mostre os dois
+  lados. Sobre motivo, diga qual fonte adotou e por quê.
+- O que só aparece em Slack, ata ou postmortem, como RDS e ElastiCache, é
+  atribuído a essa fonte: o repositório não prova a infraestrutura de produção.
+- Uma decisão por ADR. A interface CanalLembrete é da 005, não da 006. Sessão é
+  da 011, não da 010.
+- Sem blocos de código. Entre 40 e 100 linhas por arquivo. Não faça commit.
+
+ANTES DE TERMINAR
+- git cat-file -e em cada hash; git log main --oneline -- <caminho> em cada caminho.
+- Confira cada citação entre aspas contra a fonte.
+- Relate: lacunas marcadas, divergências achadas e erros do inventário.
+```
+
+## Lote 2, prompt 2: correção, ao mesmo agente
+
+```text
+Corrija as ADRs abaixo. Altere só o que está listado.
+
+1. 009, Contexto: retire o parágrafo dos "dois sinais de aperto" na VPS e a
+   evidência que só servia a ele. Não apresente um fato como possível motivo
+   para depois dizer que nenhuma fonte o confirma. Procure outros casos nas
+   ADRs 006 a 011.
+2. 007: retire "API GraphQL" de "Opções consideradas". Leve para o Contexto o
+   plano de 2019 (docs/ARQUITETURA.md) e o fato de a conversa de 2021-02-17 não
+   o mencionar, com um só Needs Input sobre a mudança de GraphQL para REST.
+   Junte as duas perguntas sobre a API ficar no monólito em uma.
+3. 008: reduza os "Fatos posteriores" a um parágrafo curto: o X-Clinica existiu
+   (2021-02-18) e saiu em 9356b12 (2022-07-12), quando a clínica passou a vir do
+   dono do token. Diga que o modelo de isolamento é assunto das ADRs 003 e 013.
+   Retire os dois Needs Input desse trecho e ajuste as evidências.
+4. Needs Input genérico: em "Consequências", retire o bloco "Registradas depois"
+   quando ele só tiver uma pergunta genérica, sem fato ligado. Mantenha os da
+   data da decisão. Vale para 006 a 011 e também para a ADR-001.
+5. 009: retire a atualização do RDS de 2024 das consequências negativas; ela
+   pode ficar só como prova de que o RDS seguia em uso. Inclua na Decisão as
+   duas instâncias atrás de um balanceador, descritas no postmortem de 2022.
+
+Refaça as verificações de hash, caminho e citação e liste tudo o que mudou,
+com a nova contagem de Needs Input por ADR.
 ```

@@ -48,10 +48,6 @@ Na data da decisão:
 
 - Needs Input: que limitações ou custos do PostgreSQL eram conhecidos em 2019-04-01?
 
-Registradas depois:
-
-- Needs Input: que consequências negativas da escolha do PostgreSQL foram observadas depois de 2019-04-01?
-
 ## Evidências
 
 | Tipo | Referência | O que prova |
