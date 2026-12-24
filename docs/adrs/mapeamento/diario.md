@@ -92,3 +92,20 @@ O ponto 3 veio em parte do prompt, que pediu esses fatos na ADR 008. O ponto 4 j
 O script `verificar_adrs.py` confere numeração, ordem das datas, status, seções, hashes, caminhos, citações, links e relações nas duas pontas. Resultado: nenhum erro. Para provar que ele detecta falhas, uma cópia recebeu seis erros de propósito, e todos foram acusados.
 
 O script não avalia motivos. Os erros mais graves das três levas só apareceram na leitura contra as fontes.
+
+## Fase 4: índice das ADRs (2026-12-24)
+
+**Como foi:** agente novo. A tabela e o diagrama saíram certos na v1: 15 ADRs iguais aos metadados e 13 setas, uma por par, conferidas por script. Os erros estavam na lista de candidatos descartados.
+
+### Pontos corrigidos na v1
+
+| Nº | Candidato | Ponto | Evidência | Correção |
+|---|---|---|---|---|
+| 1 | Lembrete adiantado | Dizia que o hotfix mudou só o cálculo do "agora" | O diff de `81c9949` também passa a selecionar clínica por clínica, com filtro por `tenant_id` | Fato corrigido |
+| 2 | Sentry | Ficou fora por ser chamado em um só ponto do código | Twilio (`app/Lembretes/Canais/SmsTwilio.php`) e S3 (`app/Anexos/ArmazenamentoAnexos.php`) também ficam em uma classe cada, e têm ADR | Argumento trocado pelo efeito no sistema |
+| 3 | Casos discutíveis | Texto hesitante, com "falha fraca" três vezes | A lista existe para mostrar o julgamento | Rótulo único e conclusão firme |
+| 4 | Agenda e ADR 008 | Apontava problemas do sistema | O enunciado manda riscos para o HLD | Retirado e anotado para o HLD |
+
+### Decisões do Cleber
+
+- **Fuso por clínica:** decidi manter fora das ADRs. É um requisito não funcional: gravar e comparar horários no fuso de cada clínica é uma condição que qualquer desenho teria de cumprir. Dois agentes, em fases diferentes, tinham classificado o caso como ADR. A regra vai para o HLD.
