@@ -76,7 +76,7 @@ Registradas depois:
 | commit | `3b304c1`, `7a4da6a`, `797ec44`, `47031f4` | Implementação em maio de 2019. |
 | commit | `827b1b7` (2022-06-28) | Remoção do código do modelo por schema. |
 | arquivo | `app/Tenancy/GerenciadorSchemas.php`, só no histórico (removido em `827b1b7`) | Criação de schemas e troca do `search_path`. |
-| arquivo | `app/Http/Middleware/DefinirSchemaTenant.php`, só no histórico (removido em `827b1b7`) | Escolha do schema pelo usuário logado. |
+| arquivo | `app/Http/Middleware/DefinirSchemaTenant.php`, só no histórico (removido em `827b1b7`) | Escolha do schema pelo usuário logado e, desde `e75f608` (2021-03-04), também pelo header `X-Clinica`. |
 | arquivo | `app/Console/Commands/TenantsMigrate.php`, só no histórico (removido em `827b1b7`) | Migrations rodadas schema por schema. |
 | arquivo | `app/Console/Commands/CriarTenant.php`, só no histórico (removido em `827b1b7`) | Criação da clínica com seu schema. |
 | rastro | `contexto/atas/2019-04-02-kickoff-tecnico.md`, seção 3 | Decisão, motivo e alternativa descartada. |

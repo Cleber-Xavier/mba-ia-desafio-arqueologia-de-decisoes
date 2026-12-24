@@ -68,3 +68,27 @@ O ponto 3 veio em parte do prompt, que pediu esses fatos na ADR 008. O ponto 4 j
 **Erro da Fase 1 achado agora:** o inventário citava o Slack às 10:48 de 2021-08-10 (C45), horário que não existe. O certo é 10:47, já corrigido em `inventario.md`.
 
 **Pendente:** o link da ADR 006 para a ADR 015 só passa a funcionar quando o lote 3 for escrito.
+
+## Fase 2, lote 3: ADRs 012 a 015 (2026-12-24)
+
+**Como foi:** agente novo, com as regras dos dois lotes anteriores. O prompt não contou a divergência sobre o motivo da unificação do banco; o agente a encontrou sozinho, em um Slack de mais de um ano depois da decisão.
+
+### Pontos corrigidos na v1
+
+| Nº | ADR | Ponto | Por que estava errado | Correção |
+|---|---|---|---|---|
+| 1 | 013 | Adotou a ata porque Helena não estava na reunião, sem tratar do "sim" de Thiago em 2023 | `contexto/atas/2022-05-20-reuniao-tenancy.md` lista Thiago entre os participantes | Argumento completo: o que a ata registra dele e o que a resposta confirma |
+| 2 | 013 | Detalhes da execução: contagem do comando, ordem dos dias e janela única | Não são da decisão e escondiam a divergência principal | Itens retirados |
+| 3 | 015 | Nomes dos BSPs e aceite no app | Não explicam a decisão | Itens retirados |
+| 4 | 015 | "O paciente sem aceite continuaria a receber SMS" como consequência negativa | `contexto/slack/geral.md`, 2023-09-12 10:01, descreve isso como a regra | Item retirado |
+| 5 | 003 | Evidência dizia que o schema era escolhido só pelo usuário logado | `e75f608` passou a ler também o `X-Clinica` | Linha completada |
+
+### Decisões do Cleber
+
+- **ADR 015 emenda também a ADR 005:** decidi aceitar a relação proposta pelo agente, porque `16d93d2` acrescentou `aceita()` à interface que a ADR 005 definiu.
+
+## Fase 3: verificação das 15 ADRs (2026-12-24)
+
+O script `verificar_adrs.py` confere numeração, ordem das datas, status, seções, hashes, caminhos, citações, links e relações nas duas pontas. Resultado: nenhum erro. Para provar que ele detecta falhas, uma cópia recebeu seis erros de propósito, e todos foram acusados.
+
+O script não avalia motivos. Os erros mais graves das três levas só apareceram na leitura contra as fontes.

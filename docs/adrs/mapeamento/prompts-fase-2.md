@@ -181,3 +181,93 @@ Corrija as ADRs abaixo. Altere só o que está listado.
 Refaça as verificações de hash, caminho e citação e liste tudo o que mudou,
 com a nova contagem de Needs Input por ADR.
 ```
+
+## Lote 3, prompt 1: ADRs 012 a 015
+
+```text
+Escreva 4 ADRs do sistema Horalis, em português, no formato MADR, uma por
+arquivo, em docs/adrs/. Elas registram decisões passadas: não avalie se foram
+boas nem sugira mudanças.
+
+BASE: docs/adrs/mapeamento/inventario.md (candidatos entre parênteses). Ele é um
+índice, não a prova: abra cada fonte e cada commit antes de citar. Se
+divergirem, vale a fonte, e você me avisa. Não use o README.md da raiz, o
+diario.md, os prompts nem o inventario-v1.md.
+MODELO: siga a estrutura e o estilo das ADRs 001 a 011, já em docs/adrs/.
+
+ADRs DESTE LOTE
+- ADR-012-criptografia-de-cpf-e-notas-clinicas.md (C53, C54).
+  Data 2022-05-04. Accepted
+- ADR-013-schema-unico-com-tenant-id.md (C55; C56 e C59 como implementação).
+  Data 2022-05-20. Accepted
+- ADR-014-evento-de-mudanca-de-status.md (C61). Data 2022-10-04. Accepted
+- ADR-015-whatsapp-com-fallback-para-sms.md (C70, C71, C72; C73 e C74 como
+  fatos ligados). Data 2023-09-12. Accepted
+
+RELAÇÕES (só estas; se achar outra com evidência, relate, não inclua)
+- 013 supersedes 003 | 013 depends on 012
+- 015 amends 006 | 015 depends on 005
+As ADRs 003 e 006 já têm o lado delas. Não altere nenhuma ADR existente; se
+encontrar erro nelas, relate.
+
+REGRAS
+- Todo motivo, alternativa e consequência traz a fonte na própria frase
+  (arquivo e data, ou hash). Sem fonte, não entra.
+- Lacuna fica como "Needs Input: <pergunta específica>", no lugar da resposta.
+  A pergunta não cita alternativa, tecnologia ou motivo que nenhuma fonte
+  associe à decisão. Não use pergunta genérica só para preencher seção; as
+  exceções são os blocos "Na data da decisão", que o formato exige.
+- Se a fonte descreve a regra, mas não o porquê, é Needs Input.
+- Não apresente um fato como possível motivo para depois dizer que nenhuma
+  fonte o confirma.
+- Mensagem de commit e diff provam o que mudou, não o motivo.
+- "Opções consideradas" só traz o que a fonte mostra em discussão naquela
+  decisão. Todas as opções discutidas entram, com o motivo do descarte.
+- O motivo de descartar uma opção não vira motivo de escolher outra.
+- Consequência só entra se a fonte a liga à decisão. Defeito de implementação e
+  fato de outra decisão não entram.
+- Só escreva que uma fonte "não registra" algo depois de reler o trecho inteiro.
+- Separe o que se sabia na data do que apareceu depois, com a data do registro.
+- Use só datas escritas em uma fonte ou de um commit.
+- Se duas fontes divergirem, ou a fonte divergir do código, mostre os dois
+  lados. Sobre motivo, procure em TODAS as fontes, inclusive nas posteriores à
+  decisão, diga qual adotou e por quê.
+- O que só aparece em Slack, ata, e-mail ou postmortem é atribuído a essa fonte.
+- Uma decisão por ADR. A interface CanalLembrete é da 005; a escolha do SMS e do
+  Twilio, da 006; a criptografia, da 012, não da 013.
+- Sem blocos de código. Entre 40 e 100 linhas por arquivo. Não faça commit.
+
+ANTES DE TERMINAR
+- git cat-file -e em cada hash; git log main --oneline -- <caminho> em cada caminho.
+- Confira cada citação entre aspas contra a fonte.
+- Confira se todos os links entre as 15 ADRs funcionam e se supersedes e amends
+  aparecem nas duas pontas.
+- Relate: lacunas marcadas, divergências achadas e erros do inventário ou das
+  ADRs existentes.
+```
+
+## Lote 3, prompt 2: correção, ao mesmo agente
+
+```text
+Corrija as ADRs abaixo. Altere só o que está listado.
+
+1. 013, divergência de motivo: complete o argumento. Thiago Fonseca participou da
+   reunião de 2022 e respondeu "sim" à Helena em 2023. Mostre o que a ata
+   registra dele (a economia como efeito colateral previsto) e o que a resposta
+   de 2023 confirma de forma expressa (a queda da conta). Mantenha a ata como
+   fonte adotada, sem afirmar o que ele pensava.
+2. 013, Decisão: retire os itens "Contagem" e "Ordem" e o Needs Input da janela
+   única. No item da API, retire o Needs Input. Mantenha as divergências da API e
+   dos jobs, e o fato de os testes de isolamento não cobrirem jobs. Ajuste a
+   frase que conta as divergências e as evidências.
+3. 015: retire o Needs Input sobre os nomes dos BSPs e o item "Aceite no app".
+   Mantenha o fato sobre a remoção do e-mail e seu Needs Input.
+4. 015, consequências negativas: retire o item do paciente sem aceite.
+5. 015 e 005: acrescente "015 amends 005" nas duas pontas, mantendo "015 depends
+   on 005". Na 015, diga em uma frase o que mudou no contrato (`16d93d2`).
+6. 003, evidências: na linha de DefinirSchemaTenant, acrescente que, desde
+   e75f608 (2021-03-04), ele também lia o header X-Clinica.
+
+Confirme que a 013 tem no máximo 95 linhas. Refaça as verificações de hash,
+caminho, citação, links e relações nas 15 ADRs e liste tudo o que mudou.
+```

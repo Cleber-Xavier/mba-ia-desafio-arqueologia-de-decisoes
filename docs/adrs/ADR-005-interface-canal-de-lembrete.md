@@ -2,7 +2,9 @@
 
 - **Status:** Accepted
 - **Data:** 2020-03-10
-- **Relações:** relates to [ADR-004](ADR-004-fila-de-lembretes-no-redis.md)
+- **Relações:**
+  - relates to [ADR-004](ADR-004-fila-de-lembretes-no-redis.md)
+  - amended by [ADR-015](ADR-015-whatsapp-com-fallback-para-sms.md)
 
 ## Contexto e problema
 
