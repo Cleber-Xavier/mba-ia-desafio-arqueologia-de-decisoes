@@ -136,3 +136,11 @@ O script não avalia motivos. Os erros mais graves das três levas só aparecera
 ### Decisões do Cleber
 
 - **Imagens PNG:** decidi incluir uma imagem de cada nível em `docs/c4/`, porque o GitHub não desenha arquivos `.puml`. As imagens foram geradas da versão final dos arquivos.
+
+## Fase 7: README e conferência final (2026-12-24)
+
+**Como foi:** agente novo, com o diário, os prompts e os commits como base. A revisão conferiu os prompts citados contra os arquivos de origem, os hashes, os links e os números. O Claude fez três ajustes: o complemento sobre o fuso entre os prompts, a linha da fase 7 e a menção de que o próprio README começou com um agente.
+
+**Decisão do Cleber:** README em primeira pessoa.
+
+**Conferência final:** os critérios de aceite do enunciado foram percorridos um a um, com os comandos do fluxo do avaliador.
