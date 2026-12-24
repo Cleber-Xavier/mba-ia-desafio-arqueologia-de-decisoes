@@ -1,0 +1,116 @@
+@startuml horalis-c3
+!include <C4/C4_Component>
+
+title Horalis - C4 nível 3: componentes do app, do worker e do scheduler
+
+LAYOUT_TOP_DOWN()
+skinparam nodesep 45
+skinparam ranksep 80
+skinparam noteTextAlignment left
+
+UpdateLegendTitle("Legenda")
+UpdateElementStyle("component", $legendText="componente")
+UpdateElementStyle("container", $legendText="outro container da Horalis")
+UpdateElementStyle("external_system", $legendText="sistema externo")
+UpdateContainerBoundaryStyle($legendText="limite do container")
+AddRelTag("implementa", $lineStyle=DashedLine(), $legendText="implementa a interface")
+
+Container(nginx, "nginx", "Nginx 1.27", "Recebe o HTTP, serve os arquivos de public/ e repassa o PHP para o app.")
+
+Container_Boundary(app, "app") {
+  Component(mw_auth, "Middlewares de autenticação", "Middleware do Laravel e Sanctum", "Exigem sessão no painel e token na API; /login é só para visitante.\napp/Http/Middleware/Authenticate.php\napp/Http/Middleware/RedirectIfAuthenticated.php")
+  Component(mw_clinica, "Middleware de clínica", "Middleware do Laravel", "Acha a clínica pelo tenant_id do usuário ou do paciente. Sem clínica, responde 403.\napp/Http/Middleware/IdentificarTenant.php")
+  Component(ctrl_painel, "Controllers do painel", "Controllers do Laravel", "Login, agenda, agendamentos, pacientes, anexos, profissionais e lista de espera.\napp/Http/Controllers/")
+  Component(ctrl_api, "Controllers da API v1", "Controllers do Laravel, JSON", "Token, horários livres e agendamentos do paciente. A marcação usa transação e trava o profissional.\napp/Http/Controllers/Api/V1/")
+  Component(views, "Views Blade", "Blade", "Montam o HTML do painel no servidor.\nresources/views/")
+  Component(agenda, "Regras da agenda", "Classe PHP", "Calcula horários livres, conflitos e dias bloqueados.\napp/Agenda/Disponibilidade.php")
+  Component(anexos, "Anexos", "Classe PHP, Flysystem S3", "Grava o arquivo no S3 e gera a URL válida por 10 minutos.\napp/Anexos/ArmazenamentoAnexos.php")
+  Component(isolamento, "Isolamento por clínica", "Trait e escopo global do Eloquent", "Guarda a clínica da requisição, filtra as consultas e preenche o tenant_id.\napp/Tenancy/")
+  Component(cripto, "Criptografia", "HMAC-SHA256 e cast encrypted do Eloquent", "Gera o hash do CPF para a busca. CPF e notas são cifrados pelos casts dos models.\napp/Criptografia/HashCpf.php\napp/Models/")
+  Component(models, "Models", "Eloquent", "Clínicas, usuários, pacientes, agenda, anexos e lista de espera. alterarStatus grava o status e dispara o evento.\napp/Models/")
+  Component(evento, "AgendamentoStatusAlterado", "Evento do Laravel", "Leva o agendamento e o status anterior. É tratado na própria requisição.\napp/Events/AgendamentoStatusAlterado.php")
+  Component(l_status, "RegistrarMudancaDeStatus", "Listener do Laravel", "Escreve a mudança de status no log.\napp/Listeners/RegistrarMudancaDeStatus.php")
+  Component(l_espera, "AvisarListaEspera", "Listener do Laravel", "No cancelamento, preenche avisado_em nas entradas compatíveis e escreve no log. Não envia mensagem ao paciente.\napp/Listeners/AvisarListaEspera.php")
+  Component(erros, "Tratamento de erros", "Handler do Laravel, sentry-laravel", "Envia as exceções não tratadas.\napp/Exceptions/Handler.php")
+}
+
+Container_Boundary(scheduler, "scheduler") {
+  Component(comando, "lembretes:enfileirar", "Comando Artisan", "A cada 10 minutos, busca as consultas das próximas 24 horas sem lembrete e enfileira um job para cada.\napp/Console/Commands/EnfileirarLembretes.php\napp/Console/Kernel.php")
+}
+
+Container_Boundary(worker, "worker") {
+  Component(job, "EnviarLembreteAgendamento", "Job do Laravel, fila notificacoes", "Confere o agendamento, monta a mensagem, envia e marca o envio.\napp/Jobs/EnviarLembreteAgendamento.php")
+  Component(canal, "CanalLembrete", "Interface PHP", "Contrato dos canais: nome, aceita e enviar. O Laravel entrega o CanalComFallback ao job (AppServiceProvider).\napp/Lembretes/CanalLembrete.php")
+  Component(fallback, "CanalComFallback", "Classe PHP", "Tenta o WhatsApp e depois o SMS. Pula o canal que não aceita o paciente. Se nenhum enviar, falha.\napp/Lembretes/CanalComFallback.php")
+  Component(canal_whatsapp, "WhatsAppCloud", "Classe PHP, cliente HTTP do Laravel", "Envia o lembrete por template a quem aceitou WhatsApp.\napp/Lembretes/Canais/WhatsAppCloud.php")
+  Component(canal_sms, "SmsTwilio", "Classe PHP, cliente HTTP do Laravel", "Envia o lembrete por SMS a quem tem telefone.\napp/Lembretes/Canais/SmsTwilio.php")
+}
+
+ContainerDb(postgres, "PostgreSQL", "PostgreSQL 16", "Dados de todas as clínicas, separados por tenant_id, e jobs que falharam.")
+ContainerDb(redis, "Redis", "Redis 7.2", "Sessões do painel, cache, travas e fila de lembretes.")
+ContainerDb(s3, "S3", "Amazon S3", "Anexos dos agendamentos, no bucket horalis-anexos. No compose, é simulado pelo S3Mock.")
+System_Ext(sentry, "Sentry", "Recebe os erros não tratados.")
+System_Ext(whatsapp, "WhatsApp Cloud API", "API da Meta. Primeiro canal dos lembretes.")
+System_Ext(twilio, "Twilio", "Serviço de SMS. Segundo canal, usado quando o WhatsApp é pulado ou falha.")
+
+Rel(nginx, mw_auth, "Rotas do painel e rotas da API com token", "FastCGI")
+Rel(nginx, ctrl_api, "POST /api/v1/auth/token, sem autenticação", "FastCGI")
+Rel(mw_auth, mw_clinica, "Passa o usuário autenticado")
+Rel(mw_auth, ctrl_painel, "Login e logout")
+Rel(mw_auth, models, "Busca o usuário\nou o dono do token")
+Rel(mw_auth, redis, "Lê a sessão do painel", "Redis via Predis")
+Rel(mw_clinica, ctrl_painel, "Demais telas")
+Rel(mw_clinica, ctrl_api, "Rotas com token")
+Rel_R(mw_clinica, isolamento, "Define a clínica")
+Rel(mw_clinica, models, "Busca a clínica")
+
+Rel(ctrl_painel, views, "Monta as telas")
+Rel(ctrl_painel, agenda, "Confere bloqueio e conflito")
+Rel(ctrl_painel, anexos, "Guarda e pede a URL")
+Rel(ctrl_painel, cripto, "Gera o hash para buscar por CPF")
+Rel_U(ctrl_painel, isolamento, "Lê a clínica atual")
+Rel(ctrl_painel, models, "Lê e grava")
+Rel(ctrl_painel, redis, "Renova e encerra\na sessão", "Redis via Predis")
+Rel(ctrl_api, agenda, "Pede horários livres e conflitos")
+Rel_U(ctrl_api, isolamento, "Lê a clínica; no login, define")
+Rel(ctrl_api, models, "Lê e grava")
+
+Rel(agenda, models, "Consulta agendamentos, bloqueios e disponibilidades")
+Rel(anexos, models, "Registra o anexo")
+Rel(anexos, s3, "Grava o\narquivo", "API S3 por HTTP(S)")
+Rel_U(models, isolamento, "Usam a trait BelongsToTenant")
+Rel(models, cripto, "Paciente gera o hash ao salvar")
+Rel(models, evento, "Agendamento dispara")
+Rel(models, postgres, "Leem e gravam os dados da clínica", "SQL via PDO pgsql")
+Rel(evento, l_status, "Aciona")
+Rel(evento, l_espera, "Aciona")
+Rel(l_espera, models, "Preenche avisado_em")
+Rel(erros, sentry, "Envia erros não tratados", "HTTP(S), SDK do Sentry")
+
+Rel_U(comando, postgres, "Busca clínicas e agendamentos", "SQL via PDO pgsql")
+Rel_U(comando, redis, "Cria a trava de 1 hora e enfileira o job", "Redis via Predis")
+
+Rel_U(job, redis, "Sai da fila\npelo queue:work", "Redis via Predis")
+Rel_U(job, postgres, "Lê o agendamento e grava lembrete_enviado_em", "SQL via PDO pgsql")
+Rel(job, canal, "Chama enviar")
+Rel_U(fallback, canal, "Implementa", $tags="implementa")
+Rel_U(canal_whatsapp, canal, "Implementa", $tags="implementa")
+Rel_U(canal_sms, canal, "Implementa", $tags="implementa")
+Rel(fallback, canal_whatsapp, "1º canal")
+Rel(fallback, canal_sms, "2º canal")
+Rel(canal_whatsapp, whatsapp, "Pede o envio do lembrete", "HTTPS, JSON")
+Rel(canal_sms, twilio, "Pede o envio do SMS", "HTTPS, formulário")
+
+note as nota_codigo
+  **Mesmo código nos três containers**
+  Models, criptografia e tratamento de erros também rodam no worker e no scheduler. Estão desenhados uma vez, no app. Os dois também enviam erros não tratados ao Sentry, pelo mesmo Handler.php.
+
+  **Limite da API**
+  60 requisições por minuto, contadas no Redis pelo middleware throttle do Laravel (app/Providers/RouteServiceProvider.php).
+
+  **Canais de lembrete**
+  Com o driver "log", que é o padrão, a mensagem vai para o log e o fornecedor não é chamado (app/Lembretes/FabricaDeCanais.php).
+end note
+
+SHOW_LEGEND()
+@enduml

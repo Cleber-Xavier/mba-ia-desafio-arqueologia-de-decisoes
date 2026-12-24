@@ -1,0 +1,69 @@
+@startuml horalis-c2
+!include <C4/C4_Container>
+
+title Horalis - C4 nível 2: containers
+
+LAYOUT_TOP_DOWN()
+skinparam nodesep 110
+skinparam ranksep 90
+skinparam noteTextAlignment left
+
+UpdateLegendTitle("Legenda")
+UpdateElementStyle("person", $legendText="pessoa")
+UpdateElementStyle("container", $legendText="container da Horalis")
+UpdateBoundaryStyle($legendText="limite do sistema")
+UpdateElementStyle("external_system", $legendText="sistema externo")
+
+Person(equipe, "Equipe da clínica", "Recepção, profissional e administrador. Cuida da agenda, dos pacientes e dos anexos.")
+Person(paciente, "Paciente", "Marca, consulta, reagenda e cancela consultas. Recebe lembretes.")
+
+System_Ext(app_paciente, "App do paciente", "Aplicativo de celular. O código não está neste repositório.")
+System_Ext(whatsapp, "WhatsApp Cloud API", "API da Meta. Primeiro canal dos lembretes.")
+System_Ext(twilio, "Twilio", "Serviço de SMS. Segundo canal, usado quando o WhatsApp é pulado ou falha.")
+System_Ext(sentry, "Sentry", "Recebe os erros não tratados.")
+
+Boundary(horalis, "Horalis", "sistema") {
+  Container(nginx, "nginx", "Nginx 1.27", "Recebe o HTTP, serve os arquivos de public/ e repassa o PHP para o app.")
+  Container(app, "app", "PHP 8.2 (PHP-FPM), Laravel 10", "Painel web e API v1. No compose, roda migrations e seed ao subir. Mesma imagem do worker e do scheduler.")
+  Container(scheduler, "scheduler", "PHP 8.2 (CLI), Laravel 10", "Agendador (schedule:work): enfileira os lembretes a cada 10 minutos. Mesma imagem do app e do worker.")
+  Container(worker, "worker", "PHP 8.2 (CLI), Laravel 10", "Consome a fila (queue:work) e envia os lembretes. Mesma imagem do app e do scheduler.")
+  ContainerDb(postgres, "PostgreSQL", "PostgreSQL 16", "Dados de todas as clínicas, separados por tenant_id, e jobs que falharam.")
+  ContainerDb(redis, "Redis", "Redis 7.2", "Sessões do painel, cache, travas e fila de lembretes.")
+  ContainerDb(s3, "S3", "Amazon S3", "Anexos dos agendamentos, no bucket horalis-anexos. No compose, é simulado pelo S3Mock.")
+}
+
+Rel(paciente, app_paciente, "Usa", "aplicativo de celular")
+Rel(equipe, nginx, "Usa o painel web", "HTTP, HTML")
+Rel(app_paciente, nginx, "Entra, busca horários, marca, reagenda e cancela", "HTTP, JSON em /api/v1")
+Rel(equipe, s3, "Baixa o anexo pela URL temporária", "HTTP(S), URL assinada")
+
+Rel(nginx, app, "Repassa as requisições PHP", "FastCGI, porta 9000")
+
+Rel(app, postgres, "Lê e grava os dados", "SQL via PDO pgsql, porta 5432")
+Rel(app, redis, "Guarda sessões e conta o limite de requisições da API", "Redis via Predis, porta 6379")
+Rel(app, s3, "Grava os anexos", "API S3 por HTTP(S)")
+Rel_U(app, sentry, "Envia erros não tratados", "HTTP(S), SDK do Sentry")
+
+Rel(scheduler, postgres, "Busca os agendamentos das próximas 24 horas", "SQL via PDO pgsql, porta 5432")
+Rel(scheduler, redis, "Cria a trava e enfileira o lembrete", "Redis via Predis, porta 6379")
+Rel_U(scheduler, sentry, "Envia erros não tratados", "HTTP(S), SDK do Sentry")
+
+Rel(worker, redis, "Tira os lembretes da fila", "Redis via Predis, porta 6379")
+Rel(worker, postgres, "Lê o agendamento e grava o envio ou a falha final", "SQL via PDO pgsql, porta 5432")
+Rel(worker, whatsapp, "Pede o envio\ndo lembrete", "HTTPS,\nJSON")
+Rel(worker, twilio, "Pede o envio\ndo SMS", "HTTPS,\nformulário")
+Rel_U(worker, sentry, "Envia erros não tratados", "HTTP(S), SDK do Sentry")
+
+Rel_U(whatsapp, paciente, "Entrega o lembrete", "mensagem de WhatsApp")
+Rel_U(twilio, paciente, "Entrega o lembrete", "SMS")
+
+note as nota_ambientes
+  **De onde vêm os containers**
+  São os do docker-compose.yml, o ambiente de desenvolvimento. Nele, o .env.example traz os canais de lembrete com o driver "log": a mensagem vai para o log, e o WhatsApp e o Twilio não são chamados.
+
+  **O que as fontes contam da produção**
+  Segundo o postmortem de 2022-04-14: PostgreSQL no RDS, Redis no ElastiCache e duas instâncias da aplicação. O repositório não define a infraestrutura de produção, e nenhuma fonte confirma o estado de hoje.
+end note
+
+SHOW_LEGEND()
+@enduml

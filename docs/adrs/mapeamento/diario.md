@@ -124,3 +124,15 @@ O script não avalia motivos. Os erros mais graves das três levas só aparecera
 | 2 | Faltava o risco da conversão dos dados antigos | `contexto/atas/2022-05-20-reuniao-tenancy.md` deixa a confirmação pendente | Incluído como não confirmado, sem afirmar que não foi feito |
 | 3 | O risco do proxy não contava o histórico | `69b2887` configurou, `40d1dc9` apagou | Evidência completada |
 | 4 | 23 riscos com o mesmo peso | Vazamento entre clínicas ao lado de feriado desatualizado | Três grupos, do mais grave ao menos grave, em 17 linhas |
+
+## Fase 6: diagramas C4 (2026-12-24)
+
+**Como foi:** agente novo, um nível por vez, cada um compilado antes do seguinte. O `plantuml.jar` é o da página oficial de releases, versão 1.2026.10. O comando do avaliador, `-checkonly "docs/c4/*.puml"`, termina com código 0 nos três; com um arquivo quebrado de propósito, em uma pasta de teste, ele acusou o erro.
+
+**Revisão:** containers, caminhos e relações conferidos no código e na configuração, e as três imagens abertas para checar a leitura. Não houve segunda rodada: a v1 foi aceita.
+
+**Limites registrados nos próprios diagramas:** os containers são os do `docker-compose.yml`; a produção vem do postmortem de 2022-04-14. S3 e Sentry aparecem como HTTP(S), porque o esquema depende do endpoint e do DSN, que o repositório não fixa.
+
+### Decisões do Cleber
+
+- **Imagens PNG:** decidi incluir uma imagem de cada nível em `docs/c4/`, porque o GitHub não desenha arquivos `.puml`. As imagens foram geradas da versão final dos arquivos.
