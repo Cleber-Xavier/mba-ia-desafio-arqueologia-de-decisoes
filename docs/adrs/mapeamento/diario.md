@@ -109,3 +109,18 @@ O script não avalia motivos. Os erros mais graves das três levas só aparecera
 ### Decisões do Cleber
 
 - **Fuso por clínica:** decidi manter fora das ADRs. É um requisito não funcional: gravar e comparar horários no fuso de cada clínica é uma condição que qualquer desenho teria de cumprir. Dois agentes, em fases diferentes, tinham classificado o caso como ADR. A regra vai para o HLD.
+
+## Fase 5: HLD (2026-12-24)
+
+**Como foi:** agente novo. O prompt apontou as áreas de risco, mas não os riscos já anotados nas fases anteriores, para comparar as duas listas depois. A revisão não achou erro de fato nos pontos conferidos no código.
+
+**O que o agente achou e a análise anterior não tinha:** login do painel sem limite de tentativas, papel do usuário sem verificação, WhatsApp aceito e não entregue que não vira SMS, CPF na URL da busca e feriados móveis que param em 2020. Os cinco foram conferidos no código.
+
+### Pontos corrigidos na v1
+
+| Nº | Ponto | Evidência | Correção |
+|---|---|---|---|
+| 1 | Sentry fora do diagrama, embora citado nas integrações | `app/Exceptions/Handler.php` | Incluído |
+| 2 | Faltava o risco da conversão dos dados antigos | `contexto/atas/2022-05-20-reuniao-tenancy.md` deixa a confirmação pendente | Incluído como não confirmado, sem afirmar que não foi feito |
+| 3 | O risco do proxy não contava o histórico | `69b2887` configurou, `40d1dc9` apagou | Evidência completada |
+| 4 | 23 riscos com o mesmo peso | Vazamento entre clínicas ao lado de feriado desatualizado | Três grupos, do mais grave ao menos grave, em 17 linhas |
