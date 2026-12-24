@@ -22,3 +22,28 @@ Os erros 1 e 3 vieram em parte do prompt 1: citou os 3 Es sem definir e pediu se
 
 - C05 (VPS) e C12 (disco local) falham em "evidente" por terem sido substituídas, mas C06 (schema por clínica) também foi e passou. O critério não foi aplicado por igual. Não muda o conjunto final.
 - A seção E é a proposta do agente, não a lista final.
+
+## Fase 2, lote 1: ADRs 001 a 005 (2026-12-24)
+
+**Como foi:** agente novo, sem contexto da Fase 1, em clone isolado. Os scripts (hashes, caminhos, datas, links e citações) não acharam falha na v1; os erros abaixo saíram da leitura contra as fontes.
+
+### Erros da IA na v1
+
+| Nº | ADR | Erro | Evidência que denunciou | Correção |
+|---|---|---|---|---|
+| 1 | 005 | Afirmou que a conversa não registra nenhuma limitação da interface | `contexto/slack/arquitetura.md`, 2020-03-10 10:27: "um canal pra todo mundo, configurado no .env" | Limitação registrada, com a citação |
+| 2 | 002 e 005 | Sugeriu alternativas dentro do próprio Needs Input: manter o Vue e usar as notificações do Laravel | Nenhuma fonte cita essas opções como cogitadas | Perguntas neutras |
+| 3 | 001 | Atribuiu à escolha do PostgreSQL o erro de 3 horas nos lembretes | `contexto/slack/geral.md`, 2022-11-08: a causa foi a comparação feita no comando | Item retirado |
+| 4 | 001 | Listou a ida para o RDS como consequência positiva | `contexto/slack/arquitetura.md`, 2021-06-07: só informa a mudança | Item retirado |
+| 5 | 002, 003 e 005 | Incluiu itens fora da decisão: microsserviço de 2020, data em que os schemas foram apagados e um defeito do job em `850b301` | Não são consequências dessas decisões | Itens retirados |
+| 6 | 003 e 004 | Apresentou "Um banco por clínica" como opção de 2019 e deixou a 004 sem a relação com a 005 | A opção só aparece na ata de 2022-05-20 | Título neutro e relação nas duas pontas |
+
+O erro 6 veio em parte do prompt 1, que pediu a relação só na ADR 005. Ao aplicar a regra de consequências, o agente retirou por conta própria outros cinco itens sem ligação direta com a decisão.
+
+### Decisões do Cleber
+
+- **ADR 001, opções consideradas:** decidi retirar a frase que citava SQLite, MySQL e SQL Server. Eles aparecem no `config/database.php` de `c5c258b`, mas nenhuma fonte diz que foram comparados com o PostgreSQL. O agente tinha deixado o ponto em aberto.
+- **ADRs 005 e 006:** decidi manter a interface `CanalLembrete` e o SMS via Twilio em ADRs separadas, porque são duas decisões.
+- **Comparações de mercado:** decidi deixá-las fora da entrega, em um guia de estudo à parte. Nas ADRs só entram alternativas citadas nas fontes.
+
+**Pendente:** o link da ADR 003 para a ADR 013 só passa a funcionar quando o lote 3 for escrito.
